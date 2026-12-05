@@ -71,6 +71,8 @@ Parses a given JSON-formatted text into an object where:
         - `true` - returns `null` instead of throwing when a forbidden prototype property is found.
         - `false` - default behavior (throws or removes based on `protoAction`/`constructorAction`).
 
+**Security note:** A `reviver` is application code that runs during parsing. It can create or mutate objects and cause side effects that `secure-json-parse` cannot prevent or undo. Only pass trusted revivers. The prototype-poisoning checks do not guarantee the safety of values produced by a reviver, including when using `safeParse()`. Validate transformed values before using them in security-sensitive operations.
+
 ### `sjson.scan(obj, [options])`
 
 Scans a given object for prototype properties where:
