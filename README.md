@@ -73,6 +73,15 @@ Parses a given JSON-formatted text into an object where:
 
 **Security note:** A `reviver` is application code that runs during parsing. It can create or mutate objects and cause side effects that `secure-json-parse` cannot prevent or undo. Only pass trusted revivers. The prototype-poisoning checks do not guarantee the safety of values produced by a reviver, including when using `safeParse()`. Validate transformed values before using them in security-sensitive operations.
 
+If a reviver can add or transform keys, you can run `sjson.scan()` on the result before using it in security-sensitive operations:
+
+```js
+const result = sjson.parse(text, reviver)
+const safeResult = sjson.scan(result)
+```
+
+`sjson.scan()` applies the prototype-poisoning checks to the object and supports the `protoAction`, `constructorAction`, and `safe` options. This opt-in validation does not affect the performance of parsing without a reviver.
+
 ### `sjson.scan(obj, [options])`
 
 Scans a given object for prototype properties where:
