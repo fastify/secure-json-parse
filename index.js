@@ -76,12 +76,22 @@ function _parse (text, reviver, options) {
  */
 function filter (obj, { protoAction = 'error', constructorAction = 'error', safe } = {}) {
   let next = [obj]
+  // `scan()` accepts arbitrary objects (for example reviver results), which may
+  // contain circular or shared references. Visit each object once so those
+  // terminate instead of looping forever or taking exponential time.
+  const seen = new WeakSet()
 
   while (next.length) {
     const nodes = next
     next = []
 
     for (const node of nodes) {
+      if (node !== null && (typeof node === 'object' || typeof node === 'function')) {
+        if (seen.has(node)) {
+          continue
+        }
+        seen.add(node)
+      }
       if (protoAction !== 'ignore' && Object.prototype.hasOwnProperty.call(node, '__proto__')) { // Avoid calling node.hasOwnProperty directly
         if (safe === true) {
           return null
