@@ -74,19 +74,21 @@ function _parse (text, reviver, options) {
  * @throws {SyntaxError} If a forbidden prototype property is found and `options.protoAction` or
  * `options.constructorAction` is `'error'`.
  */
-function filter (obj, { protoAction = 'error', constructorAction = 'error', safe } = {}) {
+function filter (obj, { protoAction = 'error', constructorAction = 'error', safe } = {}, seen) {
   let next = [obj]
-  // `scan()` accepts arbitrary objects (for example reviver results), which may
-  // contain circular or shared references. Visit each object once so those
-  // terminate instead of looping forever or taking exponential time.
-  const seen = new WeakSet()
 
   while (next.length) {
     const nodes = next
     next = []
 
     for (const node of nodes) {
-      if (node !== null && (typeof node === 'object' || typeof node === 'function')) {
+      // Only `scan()` passes a WeakSet: it accepts arbitrary objects (for
+      // example reviver results), which may contain circular or shared
+      // references, so each object is visited once and those terminate
+      // instead of looping forever or taking exponential time. The parse
+      // path passes nothing, as JSON.parse output is always a tree, and
+      // pays no tracking cost.
+      if (seen !== undefined && node !== null && (typeof node === 'object' || typeof node === 'function')) {
         if (seen.has(node)) {
           continue
         }
@@ -170,4 +172,6 @@ module.exports = parse
 module.exports.default = parse
 module.exports.parse = parse
 module.exports.safeParse = safeParse
-module.exports.scan = filter
+module.exports.scan = function scan (obj, options) {
+  return filter(obj, options, new WeakSet())
+}
