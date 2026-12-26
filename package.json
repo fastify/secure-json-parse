@@ -11,7 +11,7 @@
     "lint:fix": "eslint --fix",
     "test": "c8 --all --include index.js --check-coverage --100 npm run test:unit && npm run test:typescript",
     "test:unit": "tape \"test/*.test.js\"",
-    "test:typescript": "tstyche",
+    "test:typescript": "tstyche --target \">=6.0 <8.0\"",
     "test:browser": "airtap test/*.test.js"
   },
   "repository": {
@@ -69,6 +69,6 @@
     "neostandard": "^0.13.0",
     "playwright": "^1.43.1",
     "tape": "^5.7.5",
-    "tstyche": "^7.1.0"
+    "tstyche": "^8.0.0"
   }
 }
