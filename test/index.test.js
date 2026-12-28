@@ -649,3 +649,35 @@ test('safe option', t => {
 
   t.end()
 })
+
+test('scan terminates on circular references', t => {
+  const obj = { a: 1 }
+  obj.self = obj
+  t.strictEqual(j.scan(obj), obj)
+  t.end()
+})
+
+test('scan terminates on shared references', t => {
+  let obj = { v: 1 }
+  for (let i = 0; i < 30; i++) {
+    obj = { x: obj, y: obj }
+  }
+  t.strictEqual(j.scan(obj), obj)
+  t.end()
+})
+
+test('scan still rejects __proto__ in a circular object', t => {
+  const obj = JSON.parse('{ "__proto__": { "x": 7 } }')
+  obj.self = obj
+  t.throws(() => j.scan(obj), SyntaxError)
+  t.end()
+})
+
+test('scan with protoAction=remove removes __proto__ from a shared object once', t => {
+  const shared = JSON.parse('{ "__proto__": { "x": 7 }, "a": 1 }')
+  const obj = { x: shared, y: shared }
+  j.scan(obj, { protoAction: 'remove' })
+  t.strictEqual(Object.prototype.hasOwnProperty.call(shared, '__proto__'), false)
+  t.strictEqual(shared.a, 1)
+  t.end()
+})
